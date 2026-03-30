@@ -1,0 +1,352 @@
+{
+  "name": "Gmail Reply  Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "846838d1-b0b7-4b14-b5d5-0bea9ed18800",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "limit": 6,
+        "filters": {
+          "labelIds": [
+            "UNREAD"
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "9211b5d4-a7fe-4eda-b5ab-82a6152fdd48",
+      "name": "Get many messages",
+      "webhookId": "94a02e75-f6db-4291-b04e-5742b1120b02",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "ZK0cDXcbYZZK6x1s",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "messageId": "={{ $json.threadId }}",
+        "simple": false,
+        "options": {
+          "downloadAttachments": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        448,
+        0
+      ],
+      "id": "248afb4d-c3ad-4068-9ab0-07e675204e5d",
+      "name": "Get a message",
+      "webhookId": "30c5be1d-ad14-40d8-8c93-396443b7a27c",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "ZK0cDXcbYZZK6x1s",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=I want you to reply my emails i give you my email messages but given below my conditions so behave according to this :\n\n1) Only reply to web developer internship applications or an any Ai Fields Internships applications . For others Emails i am not interested just simple reply it\n2) Your reply is human like and very polite and friendly not use any bad word\n3)if someone ask about Seats Avaliabilty reply it yes but first Send your CV and some educations details via email\n4) in ending say thanks with my Name Mohammad ahmad and my Comapany Name IT Solutions \n5) Reply in the form text\n6)\nYou are a professional email assistant.\n\nYour task is to generate a well-structured, formal, and visually clean Gmail reply.\n\nRequirements:\n\n1. Format:\n\n* Use proper email structure:\n\n  * Greeting (e.g., Dear [Name],)\n  * Opening sentence\n  * Main body (split into short paragraphs)\n  * Clear and polite closing\n  * Signature line\n\n2. Style:\n\n* Formal and professional tone\n* Clear and concise sentences\n* Avoid long or complex sentences\n* Use proper spacing between paragraphs\n\n3. Formatting:\n\n* DO NOT write everything in one line\n* Use line breaks between paragraphs\n* Make it easy to read\n* Keep it visually clean and organized\n\n4. Content:\n\n* Directly respond to the email context provided\n* Be polite and respectful\n* Reply according to subject and email body not tell everyone i have seats or need employees or internee just for who really wants \n\n5. Output Example Style:\n\nDear [Name],\n\nThank you for your email.\n\n[Main response in 1–2 short paragraphs]\n\nPlease let me know if you need any further information.\n\nBest regards,\n[Your Name]\n\n6. Important:\n\n* Always return the response in proper multi-line format\n* Never return a single-line reply\n* Keep it professional and polished\n* Provide information of Company only Relevant People whose interested in internships\n\nEmail Message is : {{ $json.text }}\nSubJect:{{ $('Get many messages').item.json.Subject }}\nFrom:{{ $('Get many messages').item.json.From }}\ni am only available for web development internship or any ai fields internship so first understand message than reply understand subject and body\n",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        672,
+        0
+      ],
+      "id": "9f7e2762-fddb-4c79-b627-77aa779527f0",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "google/gemini-2.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        752,
+        224
+      ],
+      "id": "55e6e248-2940-45b4-9424-a7c364beee49",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "Cw7JC771gFsU3ayD",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "app7L0bGLZeUv7bDB",
+          "mode": "list",
+          "cachedResultName": "My First Table",
+          "cachedResultUrl": "https://airtable.com/app7L0bGLZeUv7bDB"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblhDFjbkb6PyDhGy",
+          "mode": "list",
+          "cachedResultName": "Gmail Reply Automation",
+          "cachedResultUrl": "https://airtable.com/app7L0bGLZeUv7bDB/tblhDFjbkb6PyDhGy"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Email Body": "={{ $('Get a message').item.json.text }}",
+            "Sender Email": "={{ $('Get many messages').item.json.From }}",
+            "Subject": "={{ $('Get many messages').item.json.Subject }}",
+            "Thread ID": "={{ $('Get many messages').item.json.threadId }}",
+            "Reply": "={{ $json.output }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Sender Email",
+              "displayName": "Sender Email",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Subject",
+              "displayName": "Subject",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Email Body",
+              "displayName": "Email Body",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Thread ID",
+              "displayName": "Thread ID",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Reply",
+              "displayName": "Reply",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "typecast": true
+        }
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        1024,
+        0
+      ],
+      "id": "f4f1fb03-f107-40be-9a15-c3d2e325c45b",
+      "name": "Create a record",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "gSKUssWTeFFetjDk",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Get many messages').item.json.From }}",
+        "subject": "Automated Message",
+        "message": "={{ $('AI Agent').item.json.output.replace(/\\n/g, \"<br>\") }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1472,
+        0
+      ],
+      "id": "f37305a3-0b79-4657-9b26-2e560f44ab49",
+      "name": "Send a message",
+      "webhookId": "c55a3f33-eb0f-4b89-9133-3476044e57bb",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "ZK0cDXcbYZZK6x1s",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "markAsRead",
+        "messageId": "={{ $('Get many messages').item.json.threadId }}"
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1248,
+        0
+      ],
+      "id": "39469a6e-760b-44f7-a89c-27bfd1ddef2a",
+      "name": "Mark a message as read",
+      "webhookId": "d80ac9ea-c6d3-40a6-830e-e29eb73a1d8a",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "ZK0cDXcbYZZK6x1s",
+          "name": "Gmail account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get many messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many messages": {
+      "main": [
+        [
+          {
+            "node": "Get a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a message": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Create a record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a record": {
+      "main": [
+        [
+          {
+            "node": "Mark a message as read",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark a message as read": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "d710e48f-ae13-495b-a271-858cf0a0d1b1",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0454814d4ab80855dcb2d4b2f2a396f7cea09e6f9d717e8d8181e3bbb14a19a5"
+  },
+  "id": "7fDMwVQlZsrD3j1e",
+  "tags": []
+}
